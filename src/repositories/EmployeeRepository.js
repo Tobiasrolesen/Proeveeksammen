@@ -1,12 +1,12 @@
-import { ObjectId } from "mongodb";
-import { db } from "./Database.js";
+import "./Database.js";
+import { Employee } from "../models/Employee.js";
 
-//Repositoriet er det eneste sted vi taler med employees-collectionen
+//Repositoriet er det eneste sted vi taler med databasen om medarbejdere
 export async function findAll() {
-    return db.collection("employees").find().toArray();
+    return Employee.find();
 }
 
 //Finder én medarbejder ud fra id. Returnerer null hvis den ikke findes
 export async function findById(id) {
-    return db.collection("employees").findOne({ _id: new ObjectId(id) });
+    return Employee.findById(id);
 }

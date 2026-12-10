@@ -1,5 +1,4 @@
-import { MongoClient } from "mongodb";
+import mongoose from "mongoose";
 
-//Én fælles forbindelse som alle repositories deler. Driveren forbinder automatisk ved første forespørgsel
-const client = new MongoClient("mongodb://localhost:27017");
-export const db = client.db("supportdesk");
+//Forbinder når filen importeres. Mongoose sætter forespørgsler i kø, indtil forbindelsen er klar
+export const connection = mongoose.connect("mongodb://localhost:27017/supportdesk");
