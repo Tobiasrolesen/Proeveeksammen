@@ -25,6 +25,19 @@ Routes bestemmer, hvor requesten skal hen, og controlleren håndterer, hvad der 
 
 Data gemmes i MongoDB. Så eksisterer sager og overtagelser stadig, når serveren genstartes.
 
+*Hvordan er lagene delt op?*
+
+| Lag | Ansvar |
+|---|---|
+| **Routes** | Hvilken URL går til hvilken controller |
+| **Middleware** | Afviser ugyldige data med 400, før controlleren kaldes |
+| **Controller** | Læser `req` og sender `res` med den rigtige statuskode |
+| **Service** | Forretningsregler, fx "kun den ansvarlige må ændre status" |
+| **Model** | Hvordan data ser ud, og hvad der er gyldigt |
+| **Repository** | Det eneste lag, der taler med MongoDB |
+
+Afvigelse fra Star-Wars-Web: Der lavede servicen selv fil-I/O. Nu hvor vi har en database, er det delt op i service og repository. Hvis vi skiftede MongoDB ud, skulle kun repositories ændres.
+
 *Hvor skal valideringen placeres?*
 
 Valideringen sker i middleware, før requesten når controlleren. Ugyldige data bliver afvist med 400, før vi rører databasen.
@@ -48,7 +61,8 @@ flowchart TD
     V -->|ugyldig| X["400 Bad Request"]
     D --> E["Services"]
     E --> F["Models"]
-    E --> G[("MongoDB<br/>supportdesk")]
+    E --> R["Repositories"]
+    R --> G[("MongoDB<br/>supportdesk")]
     D -->|JSON response| A
     D -.->|fejl| H["ErrorHandlers.js"]
 ```
