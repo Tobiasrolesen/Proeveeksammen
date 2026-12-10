@@ -1,14 +1,7 @@
 import * as ticketRepository from "../repositories/TicketRepository.js";
 import * as employeeRepository from "../repositories/EmployeeRepository.js";
 import * as assignmentRepository from "../repositories/AssignmentRepository.js";
-
-//Laver en fejl med statuskode, som errorHandler kan sende videre (samme mønster som buildCharacter)
-function httpError(status, message) {
-    const err = new Error(message);
-    err.status = status;
-    err.expose = true;
-    return err;
-}
+import { httpError } from "../utils/httpError.js";
 
 export async function assignTicket(ticketId, employeeId) {
     //Tjek først at både medarbejder og sag findes (404)

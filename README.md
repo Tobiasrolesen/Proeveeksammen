@@ -20,6 +20,15 @@ Databasen hedder `supportdesk` og har tre collections: `tickets`, `employees` og
 | GET | `/api/employees` | Hent alle medarbejdere | 200 |
 | POST | `/api/assignments` | Overtag en sag (JSON-body: `ticketId`, `employeeId`) | 201, 400, 404, 409 (allerede overtaget) |
 | GET | `/api/assignments` | Hent alle registrerede overtagelser | 200 |
+| PATCH | `/api/tickets/:id/status` | Skift status (JSON-body: `status`, `employeeId`) | 200, 400, 403 (ikke ansvarlig), 404, 409 (ugyldigt skift) |
+
+## Status og sagsforløb (krav 4)
+En sag går kun ét skridt frem ad gangen: `open` → `in_progress` → `closed`. Reglerne ligger i `TicketService.changeStatus()`:
+- Kun den ansvarlige medarbejder må ændre status (ellers 403).
+- Spring over eller tilbage afvises (409), fx `open` → `closed`.
+- Selve opdateringen er atomisk ligesom overtagelsen: filteret kræver, at medarbejderen stadig er ansvarlig, og at sagen stadig har den forventede status.
+
+I frontenden får den ansvarlige knapperne "Start behandling" og "Afslut". En afsluttet sag vises grå og har ingen knapper.
 
 ## Datamodel (Mongoose-schemaer)
 Schemaerne ligger i `src/models/`. Mongoose laver modelnavnet om til en collection i flertal (`Ticket` → `tickets`).
@@ -59,6 +68,10 @@ npm test
 `tests/api.test.js` indeholder product owners to accepttests (TDD). Testene bruger databasen `supportdesk`, som skal indeholde mindst tre sager.
 
 `tests/assignment.test.js` tester overtagelser: ledig sag (201), allerede overtaget (409), to samtidige overtagelser (kun én 201), sag findes ikke (404) og ugyldigt id (400). `beforeEach` gør alle sager ledige før hver test. Testene bruger faste id'er fra testdataene i databasen.
+
+`tests/status.test.js` tester statusskift: under behandling (200), afslut (200), afsluttet sag vises som `closed`, ikke ansvarlig (403), ugyldigt skift (409), sag findes ikke (404) og ugyldig status (400).
+
+`npm test` kører testfilerne én ad gangen (`--no-file-parallelism`), fordi de deler samme database.
 
 ### Postman
 `SupportDesk API.postman_collection.json` kan importeres i Postman eller køres med Postman CLI (serveren skal køre):

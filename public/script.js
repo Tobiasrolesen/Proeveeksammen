@@ -73,6 +73,22 @@ async function loadTickets() {
             item.appendChild(button);
         }
 
+        //Kun den ansvarlige medarbejder (den der er valgt i dropdown) får knapper til at skifte status
+        if (ticket.assignedTo === employeeSelect.value) {
+            if (ticket.status === "open") {
+                const button = document.createElement("button");
+                button.textContent = "Start behandling";
+                button.addEventListener("click", () => changeStatus(ticket._id, "in_progress"));
+                item.appendChild(button);
+            }
+            if (ticket.status === "in_progress") {
+                const button = document.createElement("button");
+                button.textContent = "Afslut";
+                button.addEventListener("click", () => changeStatus(ticket._id, "closed"));
+                item.appendChild(button);
+            }
+        }
+
         list.appendChild(item);
     }
 }
@@ -99,6 +115,31 @@ async function assignTicket(ticketId) {
         showMessage("Kunne ikke kontakte serveren", "error");
     }
 }
+
+//Sender et statusskift til API'et. PATCH fordi vi kun ændrer ét felt på sagen
+async function changeStatus(ticketId, status) {
+    try {
+        const response = await fetch(`/api/tickets/${ticketId}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: status, employeeId: employeeSelect.value })
+        });
+        const data = await response.json();
+
+        //Fx 403 hvis man ikke er ansvarlig, eller 409 ved et ugyldigt statusskift
+        if (!response.ok) {
+            showMessage(data.error, "error");
+        } else {
+            showMessage(`Status er ændret til ${STATUS_TEXT[data.status]}`, "success");
+        }
+        await loadTickets();
+    } catch (err) {
+        showMessage("Kunne ikke kontakte serveren", "error");
+    }
+}
+
+//Når man skifter medarbejder, tegnes listen igen, så knapperne passer til den der er logget ind
+employeeSelect.addEventListener("change", loadTickets);
 
 //Medarbejdere skal hentes først, så vi kan vise navnet på den ansvarlige
 async function start() {
