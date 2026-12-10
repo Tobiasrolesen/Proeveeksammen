@@ -58,6 +58,22 @@ npm test
 ```
 `tests/api.test.js` indeholder product owners to accepttests (TDD). Testene bruger databasen `supportdesk`, som skal indeholde mindst tre sager.
 
+`tests/assignment.test.js` tester overtagelser: ledig sag (201), allerede overtaget (409), to samtidige overtagelser (kun én 201), sag findes ikke (404) og ugyldigt id (400). `beforeEach` gør alle sager ledige før hver test. Testene bruger faste id'er fra testdataene i databasen.
+
+### Postman
+`SupportDesk API.postman_collection.json` kan importeres i Postman eller køres med Postman CLI (serveren skal køre):
+```bash
+postman collection run "SupportDesk API.postman_collection.json"
+```
+De første requests gemmer id'er i collection-variabler (`ticketId`, `idaId`, `noahId`), som POST-requests bruger. Kræver mindst én ledig sag. Porten kan ændres med `--env-var "baseUrl=http://localhost:3999"`.
+
+### Nulstil data
+Testene ændrer data. Nulstil alle sager til ledige og åbne i mongosh:
+```js
+use supportdesk
+db.tickets.updateMany({}, { $set: { assignedTo: null, status: "open" } }); db.assignments.deleteMany({})
+```
+
 ## Arkitektur
 
 ### Spørgsmål før arkitekturvalg
