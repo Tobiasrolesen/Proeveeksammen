@@ -1,0 +1,46 @@
+body {
+    font-family: Arial, sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 16px;
+    background: #f4f6f8;
+}
+
+header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 2px solid #ccc;
+    margin-bottom: 16px;
+}
+
+header h1 {
+    flex: 1;
+}
+
+#ticket-list {
+    list-style: none;
+    padding: 0;
+}
+
+/* Hver sag er et kort med en farvet kant i venstre side */
+.ticket {
+    background: white;
+    border-left: 6px solid gray;
+    border-radius: 4px;
+    padding: 8px 16px;
+    margin-bottom: 12px;
+}
+
+/* Farve efter status: grøn = åben, gul = under behandling, grå = afsluttet */
+.ticket.open { border-left-color: #2e9e4f; }
+.ticket.in_progress { border-left-color: #e0a800; }
+.ticket.closed { border-left-color: #888; opacity: 0.6; }
+
+.info {
+    font-weight: bold;
+}
+
+.error { color: #c0392b; }
+.success { color: #2e9e4f; }
