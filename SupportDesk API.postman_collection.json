@@ -1,0 +1,479 @@
+{
+	"info": {
+		"name": "SupportDesk API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000"
+		},
+		{
+			"key": "ticketId",
+			"value": ""
+		},
+		{
+			"key": "idaId",
+			"value": ""
+		},
+		{
+			"key": "noahId",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "GET TEST",
+			"item": [
+				{
+					"name": "Get tickets",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder mindst tre sager med status\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.length).to.be.at.least(3);",
+									"    pm.expect(json[0]).to.have.property(\"status\");",
+									"});",
+									"",
+									"//Gemmer id på en ledig sag, så de næste requests kan bruge den",
+									"const ledig = pm.response.json().find((t) => t.assignedTo === null);",
+									"pm.test(\"Der findes en ledig sag (nulstil data hvis ikke)\", function () {",
+									"    pm.expect(ledig).to.not.be.undefined;",
+									"});",
+									"pm.collectionVariables.set(\"ticketId\", ledig._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tickets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"tickets"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get employees",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"//Gemmer Ida og Noahs id'er til POST-testene",
+									"const json = pm.response.json();",
+									"pm.collectionVariables.set(\"idaId\", json[0]._id);",
+									"pm.collectionVariables.set(\"noahId\", json[1]._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/employees",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"employees"
+							]
+						}
+					}
+				},
+				{
+					"name": "Unknown route",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder fejlbesked om ukendt route\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json).to.have.property(\"error\");",
+									"    pm.expect(json.error).to.eql(\"Route GET /hej findes ikke\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hej",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hej"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "POST TEST",
+			"item": [
+				{
+					"name": "Overtag ledig sag (Ida)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"",
+									"pm.test(\"Overtagelsen er knyttet til sagen og Ida\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.ticketId).to.eql(pm.collectionVariables.get(\"ticketId\"));",
+									"    pm.expect(json.employeeId).to.eql(pm.collectionVariables.get(\"idaId\"));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketId\": \"{{ticketId}}\",\n    \"employeeId\": \"{{idaId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Overtag samme sag igen (Noah)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder fejlbesked om allerede overtaget\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.error).to.eql(\"Sagen er allerede overtaget af en anden medarbejder\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketId\": \"{{ticketId}}\",\n    \"employeeId\": \"{{noahId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Overtag med manglende employeeId",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder fejlbesked om manglende oplysninger\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.error).to.eql(\"ticketId og employeeId skal udfyldes\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketId\": \"{{ticketId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Overtag med ugyldigt id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder fejlbesked om ugyldigt format\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.error).to.eql(\"ticketId eller employeeId har et ugyldigt format\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketId\": \"abc\",\n    \"employeeId\": \"{{idaId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Overtag sag der ikke findes",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder fejlbesked om sag ikke fundet\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.error).to.eql(\"Sagen findes ikke\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ticketId\": \"aaaaaaaaaaaaaaaaaaaaaaaa\",\n    \"employeeId\": \"{{idaId}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Invalid JSON body",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"",
+									"pm.test(\"Response indeholder fejlbesked om ugyldig JSON\", function () {",
+									"    const json = pm.response.json();",
+									"    pm.expect(json.error).to.eql(\"Ugyldig JSON\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/assignments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"assignments"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{ \"ticketId\": ",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					}
+				},
+				{
+					"name": "Get tickets efter overtagelse",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status code er 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"",
+									"pm.test(\"Overtagelsen er gemt - Ida er ansvarlig for sagen\", function () {",
+									"    const sag = pm.response.json().find((t) => t._id === pm.collectionVariables.get(\"ticketId\"));",
+									"    pm.expect(sag.assignedTo).to.eql(pm.collectionVariables.get(\"idaId\"));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/tickets",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"tickets"
+							]
+						}
+					}
+				}
+			]
+		}
+	]
+}
