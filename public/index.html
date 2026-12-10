@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SupportDesk</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>SupportDesk</h1>
+        <!-- Medarbejderen vælger hvem de er. Bruges når man overtager en sag -->
+        <label for="employee">Du er logget ind som:</label>
+        <select id="employee"></select>
+    </header>
+
+    <main>
+        <h2>Supportsager</h2>
+        <p id="message"></p>
+        <!-- Sagerne indsættes her af script.js -->
+        <ul id="ticket-list"></ul>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
