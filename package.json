@@ -1,0 +1,22 @@
+{
+  "name": "supportdesk",
+  "version": "1.0.0",
+  "description": "SupportDesk - håndtering af IT-supportsager med Node.js, Express og MongoDB",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "mongodb": "^6.0.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0",
+    "vitest": "^3.0.0"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.0.0"
+  }
+}
