@@ -41,6 +41,7 @@ async function loadTickets() {
     //Laver JSON-teksten om til et JavaScript-array
     const tickets = await response.json();
 
+    //Tøm listen
     list.innerHTML = "";
     for (const ticket of tickets) {
         //find() giver medarbejderen hvis _id matcher, ellers undefined (= sagen er ledig)
@@ -62,7 +63,40 @@ async function loadTickets() {
         info.textContent = `Status: ${STATUS_TEXT[ticket.status]} · Ansvarlig: ${employee ? employee.name : "Ledig"}`;
 
         item.append(title, description, info);
+
+        //Kun ledige og åbne sager får en "Overtag"-knap
+        if (!ticket.assignedTo && ticket.status === "open") {
+            const button = document.createElement("button");
+            button.textContent = "Overtag";
+            //Arrow-funktion, så assignTicket først kaldes ved klik og får det rigtige id med
+            button.addEventListener("click", () => assignTicket(ticket._id));
+            item.appendChild(button);
+        }
+
         list.appendChild(item);
+    }
+}
+
+//Sender en overtagelse til API'et med den medarbejder, der er valgt i dropdown
+async function assignTicket(ticketId) {
+    try {
+        const response = await fetch("/api/assignments", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticketId: ticketId, employeeId: employeeSelect.value })
+        });
+        const data = await response.json();
+
+        //Fx 409 hvis en anden nåede at overtage sagen først
+        if (!response.ok) {
+            showMessage(data.error, "error");
+        } else {
+            showMessage("Sagen er overtaget", "success");
+        }
+        //Hent listen igen, så vi altid viser hvad der står i databasen
+        await loadTickets();
+    } catch (err) {
+        showMessage("Kunne ikke kontakte serveren", "error");
     }
 }
 

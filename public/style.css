@@ -42,5 +42,11 @@ header h1 {
     font-weight: bold;
 }
 
+button {
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
 .error { color: #c0392b; }
 .success { color: #2e9e4f; }
