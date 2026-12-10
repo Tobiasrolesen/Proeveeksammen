@@ -1,4 +1,3 @@
-import { ObjectId } from "mongodb";
 import * as ticketRepository from "../repositories/TicketRepository.js";
 import * as employeeRepository from "../repositories/EmployeeRepository.js";
 import * as assignmentRepository from "../repositories/AssignmentRepository.js";
@@ -28,12 +27,9 @@ export async function assignTicket(ticketId, employeeId) {
         throw httpError(409, "Sagen er allerede overtaget af en anden medarbejder");
     }
 
-    //Registrerer den gennemførte overtagelse (krav 2)
-    return assignmentRepository.insert({
-        ticketId: new ObjectId(ticketId),
-        employeeId: new ObjectId(employeeId),
-        createdAt: new Date()
-    });
+    //Registrerer den gennemførte overtagelse (krav 2). Mongoose laver selv id'erne om til ObjectId
+    //og sætter createdAt ud fra schemaets default
+    return assignmentRepository.insert({ ticketId: ticketId, employeeId: employeeId });
 }
 
 export async function getAllAssignments() {

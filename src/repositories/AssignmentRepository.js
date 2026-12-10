@@ -1,12 +1,12 @@
-import { db } from "./Database.js";
+import "./Database.js";
+import { Assignment } from "../models/Assignment.js";
 
-//Gemmer en gennemført overtagelse og returnerer den med sit nye _id
+//Gemmer en gennemført overtagelse. create() validerer mod schemaet og returnerer den med sit nye _id
 export async function insert(assignment) {
-    const result = await db.collection("assignments").insertOne(assignment);
-    return { _id: result.insertedId, ...assignment };
+    return Assignment.create(assignment);
 }
 
 //Henter alle registrerede overtagelser
 export async function findAll() {
-    return db.collection("assignments").find().toArray();
+    return Assignment.find();
 }

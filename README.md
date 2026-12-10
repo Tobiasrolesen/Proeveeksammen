@@ -21,6 +21,17 @@ Databasen hedder `supportdesk` og har tre collections: `tickets`, `employees` og
 | POST | `/api/assignments` | Overtag en sag (JSON-body: `ticketId`, `employeeId`) | 201, 400, 404, 409 (allerede overtaget) |
 | GET | `/api/assignments` | Hent alle registrerede overtagelser | 200 |
 
+## Datamodel (Mongoose-schemaer)
+Schemaerne ligger i `src/models/`. Mongoose laver modelnavnet om til en collection i flertal (`Ticket` → `tickets`).
+
+| Model | Felter |
+|---|---|
+| `Ticket` | `title` (påkrævet), `description` (påkrævet), `status` (`open` / `in_progress` / `closed`, standard `open`), `assignedTo` (ref → Employee, `null` = ledig) |
+| `Employee` | `name` (påkrævet) |
+| `Assignment` | `ticketId` (ref → Ticket), `employeeId` (ref → Employee), `createdAt` |
+
+MongoDB er i sig selv schemaløs. Mongoose tilføjer schemaer, så datastrukturen er beskrevet ét sted. Request-data valideres desuden i middleware (`validateAssignmentData`), så ugyldige requests afvises med 400, før vi rører databasen.
+
 ## Samtidighed (krav 3)
 Overtagelsen sker i `TicketRepository.assignIfFree()` med én atomisk `updateOne`:
 ```js
