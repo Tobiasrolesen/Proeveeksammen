@@ -14,3 +14,21 @@ const ticketSchema = new mongoose.Schema({
 
 //Mongoose laver "Ticket" om til collectionen "tickets"
 export const Ticket = mongoose.model("Ticket", ticketSchema);
+
+//Hvilken status en sag må gå videre til. closed har ingen næste - sagen er afsluttet
+export const NEXT_STATUS = { open: "in_progress", in_progress: "closed" };
+
+//Tjekker data til et statusskift. Returnerer en fejlbesked eller null
+export function validateStatusData(data) {
+    const { status, employeeId } = data || {};
+    if (!status || !employeeId) {
+        return "status og employeeId skal udfyldes";
+    }
+    if (!STATUSES.includes(status)) {
+        return "status skal være open, in_progress eller closed";
+    }
+    if (!mongoose.isValidObjectId(employeeId)) {
+        return "employeeId har et ugyldigt format";
+    }
+    return null;
+}
