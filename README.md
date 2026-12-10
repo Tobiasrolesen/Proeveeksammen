@@ -13,6 +13,21 @@ npm start
 Serveren starter på **http://localhost:3000**. Porten kan ændres med miljøvariablen `PORT`.
 Databasen hedder `supportdesk` og har tre collections: `tickets`, `employees` og `assignments`.
 
+## API-endpoints
+| Metode | Endpoint | Beskrivelse | Statuskoder |
+|---|---|---|---|
+| GET | `/api/tickets` | Hent alle supportsager med status og ansvarlig | 200 |
+| GET | `/api/employees` | Hent alle medarbejdere | 200 |
+
+Hver sag identificeres entydigt med MongoDB's `_id`. `assignedTo` er medarbejderens `_id`, eller `null` hvis sagen er ledig.
+Alle fejl returneres som JSON, fx `{ "error": "Sagen findes ikke" }`.
+
+## Test
+```bash
+npm test
+```
+`tests/api.test.js` indeholder product owners to accepttests (TDD). Testene bruger databasen `supportdesk`, som skal indeholde mindst tre sager.
+
 ## Arkitektur
 
 ### Spørgsmål før arkitekturvalg
