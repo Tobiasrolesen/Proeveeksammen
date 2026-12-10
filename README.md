@@ -18,6 +18,25 @@ Databasen hedder `supportdesk` og har tre collections: `tickets`, `employees` og
 |---|---|---|---|
 | GET | `/api/tickets` | Hent alle supportsager med status og ansvarlig | 200 |
 | GET | `/api/employees` | Hent alle medarbejdere | 200 |
+| POST | `/api/assignments` | Overtag en sag (JSON-body: `ticketId`, `employeeId`) | 201, 400, 404, 409 (allerede overtaget) |
+| GET | `/api/assignments` | Hent alle registrerede overtagelser | 200 |
+
+## Samtidighed (krav 3)
+Overtagelsen sker i `TicketRepository.assignIfFree()` med én atomisk `updateOne`:
+```js
+updateOne({ _id: ticketId, assignedTo: null, status: "open" }, { $set: { assignedTo: employeeId } })
+```
+Tjekket "er sagen ledig?" ligger i selve filteret. MongoDB opdaterer ét dokument atomisk, så hvis to medarbejdere sender samtidigt, kan kun den første matche filteret. Den anden får `modifiedCount: 0` og dermed `409 Conflict`.
+
+Hvis vi i stedet først hentede sagen og så tjekkede `assignedTo === null` i JavaScript, kunne begge requests nå at læse "ledig", før nogen af dem skrev - præcis fejlen fra casen.
+
+Demonstration (serveren skal køre):
+```bash
+node scripts/concurrency.js
+```
+Forventet: én får `201`, den anden får `409 "Sagen er allerede overtaget af en anden medarbejder"`.
+
+**Kendt begrænsning:** Opdateringen af sagen og indsættelsen i `assignments` er to operationer. Fejler den anden, er sagen tildelt uden at være logget. Det kunne løses med en MongoDB-transaktion, men det kræver et replica set.
 
 Hver sag identificeres entydigt med MongoDB's `_id`. `assignedTo` er medarbejderens `_id`, eller `null` hvis sagen er ledig.
 Alle fejl returneres som JSON, fx `{ "error": "Sagen findes ikke" }`.
